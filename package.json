@@ -2,7 +2,7 @@
   "name": "markdown-it-custom-block",
   "description": "Custom blocks for markdown-it",
   "version": "1.0.0",
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.29.0",
   "type": "module",
   "main": "index.js",
   "types": "index.d.ts",
@@ -26,7 +26,7 @@
     "markdown"
   ],
   "engines": {
-    "node": ">= 26.14.0"
+    "node": ">= 26.15.1"
   },
   "repository": {
     "type": "git",
@@ -39,10 +39,10 @@
   "license": "MIT",
   "devDependencies": {
     "@types/markdown-it": "^14.2.0",
-    "markdown-it": "^15.0.3",
+    "markdown-it": "^15.1.0",
     "markdown-it-testgen": "^0.1.6",
     "mocha": "^12.0.3",
     "npm-watch": "^0.13.0",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.3"
   }
 }
