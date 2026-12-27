@@ -19,8 +19,10 @@ markdownit().use(customBlock, {
 })
 ```
 
-Consecutive custom blocks can share a group without blank lines. Separate
-the group from ordinary paragraphs with a blank line.
+Consecutive custom blocks can share a group without blank lines. Each tag
+in the group needs a registered renderer. If a tag is unknown, the entire
+group is parsed as ordinary Markdown. Separate the group from ordinary
+paragraphs with a blank line.
 
 ```md
 @[example](hello)

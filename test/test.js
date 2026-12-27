@@ -27,4 +27,33 @@ describe('Custom Blocks', function () {
       [[1, 2], [2, 3]],
     )
   })
+
+  it('leaves the entire group inline if a tag has no registered renderer', function () {
+    const plain = markdownit()
+    for (const source of [
+      '@[example](one)\n@[unknown](two)',
+      '@[unknown](one)\n@[example](two)',
+      '@[example](one)\n@[toString](two)',
+    ]) {
+      assert.equal(md.render(source), plain.render(source))
+    }
+  })
+
+  it('keeps indented and lazy paragraph continuations inline', function () {
+    const plain = markdownit()
+    for (const source of [
+      '@[example](one)\n    @[example](two)',
+      '> @[example](one)\n@[example](two)',
+      '- @[example](one)\n@[example](two)',
+    ]) {
+      assert.equal(md.render(source), plain.render(source))
+    }
+  })
+
+  it('renders adjacent blocks inside the same blockquote', function () {
+    assert.equal(
+      md.render('> @[example](one)\n> @[example](two)'),
+      '<blockquote>\n<example-one/>\n<example-two/>\n</blockquote>\n',
+    )
+  })
 })

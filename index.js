@@ -17,9 +17,14 @@ export default function plugin(md, options) {
       const blocks = []
       let line = startLine
       while (line < endLine && !state.isEmpty(line)) {
+        // Don't consume lazy continuations or indented code as embeds.
+        const indent = state.sCount[line] - state.blkIndent
+        if (indent < 0 || indent >= 4) return false
+
         const start = state.bMarks[line] + state.tShift[line]
         const match = embedRE.exec(state.src.slice(start, state.eMarks[line]))
-        if (!match) return false
+        if (!match || !options || !Object.hasOwn(options, match[1])) return false
+        if (typeof options[match[1]] !== 'function') return false
         blocks.push(match)
         line++
       }
