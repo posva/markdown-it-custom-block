@@ -1,4 +1,4 @@
-const embedRE = /@\[([\w-]+)\]\(([\s\S]+)\)/im
+const embedRE = /^@\[([\w-]+)\]\((.+)\)[ \t]*$/
 
 export default function plugin(md, options) {
   md.renderer.rules.custom = function tokenizeBlock(tokens, idx) {
@@ -11,55 +11,31 @@ export default function plugin(md, options) {
     'fence',
     'custom',
     function customEmbed(state, startLine, endLine, silent) {
-      let startPos = state.bMarks[startLine] + state.tShift[startLine]
-      let maxPos = state.eMarks[startLine]
-      const block = state.src.slice(startPos, maxPos)
-      let pointer = { line: startLine, pos: startPos }
+      // A run of blocks must still be separated from surrounding paragraphs.
+      if (startLine > 0 && !state.isEmpty(startLine - 1)) return false
 
-      // XXX wtf
-      if (startLine !== 0) {
-        let prevLineStartPos = state.bMarks[startLine - 1] + state.tShift[startLine - 1]
-        let prevLineMaxPos = state.eMarks[startLine - 1]
-        if (prevLineMaxPos > prevLineStartPos) return false
+      const blocks = []
+      let line = startLine
+      while (line < endLine && !state.isEmpty(line)) {
+        const start = state.bMarks[line] + state.tShift[line]
+        const match = embedRE.exec(state.src.slice(start, state.eMarks[line]))
+        if (!match) return false
+        blocks.push(match)
+        line++
       }
 
-      // Check if it's @[tag](arg)
-      if (
-        state.src.charCodeAt(pointer.pos) !== 0x40 /* @ */ ||
-        state.src.charCodeAt(pointer.pos + 1) !== 0x5b /* [ */
-      ) {
-        return false
-      }
+      if (!blocks.length) return false
+      if (silent) return true
 
-      const match = embedRE.exec(block)
-
-      if (!match || match.length < 3) {
-        return false
-      }
-
-      const [all, tag, arg] = match
-
-      pointer.pos += all.length
-
-      // Block embed must be at end of input or the next line must be blank.
-      // TODO something can be done here to make it work without blank lines
-      if (endLine !== pointer.line + 1) {
-        let nextLineStartPos = state.bMarks[pointer.line + 1] + state.tShift[pointer.line + 1]
-        let nextLineMaxPos = state.eMarks[pointer.line + 1]
-        if (nextLineMaxPos > nextLineStartPos) return false
-      }
-
-      if (pointer.line >= endLine) return false
-
-      if (!silent) {
-        let token = state.push('custom', 'div', 0)
-        token.markup = state.src.slice(startPos, pointer.pos)
+      // Only emit tokens once we know every line is a custom block.
+      for (const [index, [markup, tag, arg]] of blocks.entries()) {
+        const token = state.push('custom', 'div', 0)
+        token.markup = markup.trimEnd()
         token.info = { arg, tag }
         token.block = true
-        token.map = [startLine, pointer.line + 1]
-        state.line = pointer.line + 1
+        token.map = [startLine + index, startLine + index + 1]
       }
-
+      state.line = line
       return true
     },
     { alt: ['paragraph', 'reference', 'blockquote', 'list'] },

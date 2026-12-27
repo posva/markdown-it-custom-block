@@ -19,9 +19,11 @@ markdownit().use(customBlock, {
 })
 ```
 
+Consecutive custom blocks can share a group without blank lines. Separate
+the group from ordinary paragraphs with a blank line.
+
 ```md
 @[example](hello)
-
 @[video](video.mp4)
 ```
 
